@@ -1,0 +1,158 @@
+# Wildlife Detection Rules Configuration
+# Encodes biological-feature-based classification rules
+# Used by the hybrid two-stage pipeline: YOLOv8L + EfficientNet-B4
+
+# ─── Detection Settings ──────────────────────────────────────────────────────
+detection:
+  min_bbox_area_pct: 0.04        # Ignore objects < 4% of image area
+  confidence_threshold: 0.4       # Minimum detection confidence
+  iou_threshold: 0.5              # NMS IoU threshold
+  max_detections: 10              # Max detections per frame
+  image_size: 832                 # YOLOv8L input size
+  unknown_label: "UNKNOWN_ANIMAL"
+
+# ─── Confidence Fusion ────────────────────────────────────────────────────────
+# FinalScore = classifier_weight × ClassifierConf + yolo_weight × YOLOConf
+confidence_fusion:
+  classifier_weight: 0.6
+  yolo_weight: 0.4
+  min_fused_confidence: 0.45      # Below this → UNKNOWN_ANIMAL
+
+# ─── Allowed Species ─────────────────────────────────────────────────────────
+allowed_species:
+  - tiger
+  - lion
+  - leopard
+  - elephant
+  - deer
+  - wild_boar
+  - bear
+  - wolf
+  - fox
+  - monkey
+  - dog
+  - peacock
+  - eagle
+  - owl
+  - snake
+  - crocodile
+  - lizard
+
+# ─── Species Visual Features (for disambiguation) ────────────────────────────
+species_visual_features:
+  tiger:
+    primary: "Orange fur with black vertical stripes"
+    body: "Large muscular cat, round face"
+    distinguishing: ["black stripes on orange", "round ears", "white belly"]
+  lion:
+    primary: "Plain tan/golden body"
+    body: "Large cat, males have mane"
+    distinguishing: ["tan coat", "mane (males)", "tufted tail"]
+  leopard:
+    primary: "Yellow/golden coat with black rosette spots"
+    body: "Medium-large cat, sleek build"
+    distinguishing: ["rosette spots", "golden coat", "long spotted tail"]
+  elephant:
+    primary: "Large grey body with trunk"
+    body: "Massive body, thick legs"
+    distinguishing: ["trunk", "large ears", "tusks", "wrinkled grey skin"]
+  deer:
+    primary: "Slim body with long legs"
+    body: "Slender, graceful build"
+    distinguishing: ["slim body", "long legs", "antlers (males)", "short tail"]
+  wild_boar:
+    primary: "Thick dark body with large snout"
+    body: "Stocky, barrel-shaped"
+    distinguishing: ["large snout", "coarse dark fur", "small eyes", "tusks"]
+  bear:
+    primary: "Large round body with thick fur"
+    body: "Massive, heavy build"
+    distinguishing: ["round body", "thick fur", "small round ears", "large paws"]
+  wolf:
+    primary: "Long legs and straight bushy tail"
+    body: "Medium-large canine, lean muscular"
+    distinguishing: ["straight tail", "long legs", "pointed ears", "grey fur"]
+  fox:
+    primary: "Small body with bushy tail"
+    body: "Small canine, slender"
+    distinguishing: ["bushy tail", "small body", "pointed snout", "orange/red fur"]
+  monkey:
+    primary: "Long limbs with grasping hands"
+    body: "Medium, agile build"
+    distinguishing: ["long limbs", "visible hands", "long tail", "flat face"]
+  dog:
+    primary: "Variable shape with curled tail"
+    body: "Variable, domestic canine"
+    distinguishing: ["curled tail", "variable coat", "floppy or erect ears"]
+  peacock:
+    primary: "Long iridescent tail feathers"
+    body: "Medium bird, ground-dwelling"
+    distinguishing: ["fan tail display", "iridescent blue/green", "head crest"]
+  eagle:
+    primary: "Large bird of prey with hooked beak"
+    body: "Large raptor, broad wings"
+    distinguishing: ["hooked beak", "broad wingspan", "sharp talons", "keen eyes"]
+  owl:
+    primary: "Round face with forward-facing eyes"
+    body: "Compact bird, large head"
+    distinguishing: ["round face disc", "forward eyes", "ear tufts", "silent flight feathers"]
+  snake:
+    primary: "Long legless body with scales"
+    body: "Elongated, cylindrical"
+    distinguishing: ["no limbs", "scale patterns", "forked tongue", "coiled posture"]
+  crocodile:
+    primary: "Long body with armored scales"
+    body: "Low, elongated, aquatic reptile"
+    distinguishing: ["armored scales", "long snout", "powerful tail", "short legs"]
+  lizard:
+    primary: "Small reptile with four legs and long tail"
+    body: "Small, elongated with legs"
+    distinguishing: ["four legs", "long tail", "scaly skin", "small body"]
+
+# ─── Ignore List ──────────────────────────────────────────────────────────────
+# Objects/classes to never classify as animals
+ignore_list:
+  - shadows
+  - rocks
+  - leaves
+  - tree_branches
+  - statues
+  - toys
+  - artificial_animals
+  - insects
+  - fish
+  - marine_animals
+
+# ─── Classification Basis ─────────────────────────────────────────────────────
+# Only use these biological features for classification
+classification_features:
+  - fur_or_feather_patterns
+  - body_shape
+  - skin_texture
+  - ear_shape
+  - tail_shape
+  - face_structure
+  - horns_or_tusks
+  - wings
+  - scale_patterns
+
+# Never classify based on these
+never_use_for_classification:
+  - background
+  - trees
+  - grass
+  - water
+  - sky
+
+# ─── Output Format ────────────────────────────────────────────────────────────
+output_format:
+  fields:
+    - "Species"
+    - "Confidence"
+    - "BoundingBox"
+    - "Reason"
+  example: |
+    Species: Tiger
+    Confidence: 94.2%
+    BoundingBox: 120,80,540,420
+    Reason: Orange fur with black vertical stripes, round face, large muscular body

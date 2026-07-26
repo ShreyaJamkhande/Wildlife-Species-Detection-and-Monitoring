@@ -1,0 +1,136 @@
+# Training Configuration
+training:
+  # General
+  experiment_name: wildlife_advanced_v2
+  seed: 42
+  
+  # Data
+  dataset_path: ./data/massive_dataset
+  train_split: 0.85
+  val_split: 0.15
+  test_split: 0.0   # Use separate test set
+  num_workers: 4
+  
+  # Training Hyperparameters
+  batch_size: 32
+  epochs: 80
+  learning_rate: 0.0003  # 3e-4
+  weight_decay: 0.01     # AdamW default
+  
+  # Optimizer
+  optimizer: adamw  # adamw (primary), adam, sgd
+  
+  # Learning Rate Scheduler
+  scheduler:
+    type: cosine_annealing  # cosine_annealing, cosine, step, plateau
+    t_max: 80               # Same as epochs
+    eta_min: 0.000001       # 1e-6
+    warmup_epochs: 3
+    warmup_bias_lr: 0.1
+    # For step scheduler:
+    step_size: 30
+    gamma: 0.1
+    # For plateau scheduler:
+    patience: 10
+    factor: 0.5
+  
+  # Data Augmentation
+  augmentation:
+    enabled: true
+    # Geometric
+    random_flip: 0.5
+    random_rotation: 15  # degrees
+    random_scale: [0.7, 1.0]
+    random_crop: true
+    random_resized_crop: 384
+    # Color
+    brightness: 0.3
+    contrast: 0.3
+    saturation: 0.25
+    hue: 0.1
+    # Camera trap conditions
+    motion_blur: 0.25
+    gaussian_blur: 0.25
+    random_fog: 0.1
+    random_rain: 0.1
+    gaussian_noise: 0.2
+    # Advanced mixing
+    cutmix_alpha: 1.0
+    cutmix_prob: 0.3
+    mixup_alpha: 0.2
+    mixup_prob: 0.2
+    # YOLO-specific
+    mosaic: 0.5
+    cutout: 0.2
+  
+  # Loss Function
+  loss:
+    type: focal_loss  # cross_entropy, focal_loss
+    focal_alpha: auto_balanced  # 'auto_balanced' or list of per-class weights
+    focal_gamma: 2.0
+    label_smoothing: 0.1
+    weight_method: sqrt_inverse  # inverse_freq, sqrt_inverse, effective_samples
+  
+  # Metric Learning (ArcFace)
+  metric_learning:
+    enabled: true
+    embedding_dim: 512
+    backbone: resnet50
+    arcface_scale: 30.0
+    arcface_margin: 0.50
+    loss_weight: 0.3    # Weight relative to classification loss
+  
+  # Early Stopping
+  early_stopping:
+    enabled: true
+    patience: 15
+    min_delta: 0.001
+  
+  # Checkpointing
+  checkpoint:
+    save_best: true
+    save_last: true
+    save_every_n_epochs: 10
+    save_dir: ./data/models/advanced
+  
+  # Mixed Precision Training
+  mixed_precision: true  # Requires CUDA
+  
+  # Gradient Clipping
+  gradient_clip:
+    enabled: true
+    max_norm: 10.0
+  
+  # TensorBoard Logging
+  tensorboard:
+    enabled: true
+    log_dir: ./data/models/advanced/tensorboard
+    update_freq: 10  # Log every N batches
+
+# Validation
+validation:
+  eval_every_n_epochs: 1
+  metrics:
+    - precision
+    - recall
+    - f1_score
+    - top1_accuracy
+    - top5_accuracy
+    - map  # Mean Average Precision
+    - confusion_matrix
+    - per_species_f1
+    - worst_confusion_pairs
+
+# Class Weights (for imbalanced datasets)
+class_weights:
+  auto_balance: true  # Automatically compute from dataset
+  method: sqrt_inverse  # inverse_freq, sqrt_inverse, effective_samples
+  max_oversample_ratio: 5.0
+  min_undersample_ratio: 0.3
+
+# Performance Targets
+targets:
+  mAP50: 0.85
+  top1_accuracy: 0.92
+  top5_accuracy: 0.98
+  inference_fps: 30  # Real-time threshold

@@ -1,0 +1,115 @@
+# Detection Model Configuration
+detection:
+  model_type: yolov8  # yolov8, yolov9, faster_rcnn
+  model_size: m  # n (nano), s (small), m (medium), l (large), x (xlarge)
+  input_size: 640
+  confidence_threshold: 0.25  # Lowered from 0.5 to detect blurry animals
+  nms_threshold: 0.50
+  device: cuda  # cuda or cpu
+  max_detections: 100
+
+# Classification Model Configuration
+classification:
+  backbone: efficientnet_b4  # resnet50, efficientnet_v2_s, efficientnet_b0, efficientnet_b4
+  num_classes: 107  # Number of wildlife species (update based on your dataset)
+  pretrained: true
+  freeze_layers: 0  # We fine-tuned the whole model
+  dropout: 0.4
+  input_size: 224
+  model_path: ./data/models/expanded_classifier_best.pt  # Trained model with species names
+
+# ── Advanced Classification (Ensemble + Hierarchical) ──
+ensemble:
+  enabled: true
+  backbones:
+    - efficientnet_b3
+    - convnext_tiny
+  weights: [0.5, 0.5]  # Probability averaging weights
+  dropout: 0.35
+  input_size: 384
+  temperature: 1.5  # Calibration temperature
+  model_path: ./data/models/advanced/best_ensemble.pth
+
+hierarchy:
+  enabled: true
+  num_l1: 4    # Animal types (Mammal, Bird, Reptile, Amphibian)
+  num_l2: 18   # Sub-classes (Carnivore, Herbivore, Raptor, etc.)
+  num_l3: 250  # Fine-grained species
+  backbone: convnext_tiny
+  loss_weights: [0.15, 0.25, 0.60]  # L1, L2, L3 loss weights
+  model_path: ./data/models/advanced/best_hierarchical.pth
+
+embedding:
+  enabled: true
+  dim: 512
+  backbone: resnet50
+  scale: 30.0        # ArcFace scale
+  margin: 0.50       # ArcFace angular margin
+  model_path: ./data/models/advanced/best_embedding.pth
+  feature_bank_path: ./data/models/advanced/species_feature_bank.npz
+
+confusion_resolution:
+  enabled: true
+  confidence_threshold: 0.65  # Below this, trigger embedding resolution
+  min_similarity: 0.30        # Minimum cosine similarity to accept
+  top_k: 5                    # Number of nearest species to consider
+
+roi_enhancement:
+  enabled: true
+  expand_ratio: 0.15    # Expand bbox by 15%
+  output_size: 384       # Final crop size
+  clahe_clip_limit: 2.0
+  clahe_tile_grid: [8, 8]
+
+# Tracking Configuration
+tracking:
+  algorithm: deepsort  # deepsort, bytetrack, sort
+  max_age: 30  # Maximum frames to keep alive a track without detections
+  min_hits: 3  # Minimum detections before a track is confirmed
+  iou_threshold: 0.3
+  max_distance: 0.2  # Maximum cosine distance for matching
+  nn_budget: 100  # Maximum size of appearance feature gallery
+  temporal_voting:
+    enabled: true
+    window_size: 10  # Number of frames for majority voting
+
+# Database Configuration
+database:
+  type: sqlite  # sqlite, mysql, postgresql
+  path: ./data/wildlife_monitoring.db  # For SQLite
+
+# Preprocessing Configuration
+preprocessing:
+  # Lighting correction
+  clahe_enabled: true
+  clahe_clip_limit: 2.0
+  clahe_tile_grid_size: [8, 8]
+  
+  # Noise reduction
+  denoise_enabled: true
+  denoise_strength: 15  # Increased from 10 to handle blurry/noisy images
+  
+  # Normalization
+  normalize_mean: [0.485, 0.456, 0.406]  # ImageNet stats
+  normalize_std: [0.229, 0.224, 0.225]
+
+# Video Processing
+video:
+  target_fps: 30
+  skip_frames: 1  # Process every Nth frame (1 = process all)
+  max_frame_width: 1920
+  max_frame_height: 1080
+
+# GUI Configuration
+gui:
+  window_title: "Wildlife Monitoring System"
+  theme: dark  # dark or light
+  default_tab: monitoring  # monitoring, analytics, dataset, reports
+  auto_save_detections: true
+  snapshot_directory: ./data/snapshots
+
+# Logging
+logging:
+  level: INFO  # DEBUG, INFO, WARNING, ERROR
+  log_file: ./logs/system.log
+  console_output: true

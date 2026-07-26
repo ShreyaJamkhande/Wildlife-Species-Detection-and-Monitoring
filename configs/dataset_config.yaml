@@ -1,0 +1,148 @@
+# Wildlife Dataset Collection Configuration
+# Defines target species, download quotas, and processing parameters
+# Updated: Hybrid two-stage detection system (YOLOv8L + EfficientNet-B4)
+
+dataset:
+  name: wildlife_detection_v2
+  version: "2.0"
+  description: "Large-scale wildlife dataset for hybrid detection and classification"
+
+# Target species grouped by category
+# Each species has: common name, scientific name, iNaturalist taxon_name, download quota
+species:
+  mammals:
+    - name: tiger
+      scientific_name: "Panthera tigris"
+      taxon_name: "Panthera tigris"
+      quota: 550
+    - name: lion
+      scientific_name: "Panthera leo"
+      taxon_name: "Panthera leo"
+      quota: 550
+    - name: leopard
+      scientific_name: "Panthera pardus"
+      taxon_name: "Panthera pardus"
+      quota: 550
+    - name: elephant
+      scientific_name: "Elephas maximus"
+      taxon_name: "Elephas maximus"
+      quota: 550
+    - name: deer
+      scientific_name: "Cervidae"
+      taxon_name: "Cervidae"
+      quota: 550
+    - name: wild_boar
+      scientific_name: "Sus scrofa"
+      taxon_name: "Sus scrofa"
+      quota: 550
+    - name: bear
+      scientific_name: "Ursidae"
+      taxon_name: "Ursidae"
+      quota: 550
+    - name: wolf
+      scientific_name: "Canis lupus"
+      taxon_name: "Canis lupus"
+      quota: 550
+    - name: fox
+      scientific_name: "Vulpes vulpes"
+      taxon_name: "Vulpes vulpes"
+      quota: 550
+    - name: monkey
+      scientific_name: "Cercopithecidae"
+      taxon_name: "Cercopithecidae"
+      quota: 550
+    - name: dog
+      scientific_name: "Canis lupus familiaris"
+      taxon_name: "Canis lupus familiaris"
+      quota: 550
+
+  birds:
+    - name: peacock
+      scientific_name: "Pavo cristatus"
+      taxon_name: "Pavo cristatus"
+      quota: 550
+    - name: eagle
+      scientific_name: "Aquila"
+      taxon_name: "Aquila"
+      quota: 550
+    - name: owl
+      scientific_name: "Strigiformes"
+      taxon_name: "Strigiformes"
+      quota: 550
+
+  reptiles:
+    - name: snake
+      scientific_name: "Serpentes"
+      taxon_name: "Serpentes"
+      quota: 550
+    - name: crocodile
+      scientific_name: "Crocodylidae"
+      taxon_name: "Crocodylidae"
+      quota: 550
+    - name: lizard
+      scientific_name: "Lacertilia"
+      taxon_name: "Lacertilia"
+      quota: 550
+
+  negative:
+    - name: non_animal
+      scientific_name: "N/A"
+      taxon_name: "N/A"
+      quota: 550
+      description: "Background images (trees, grass, rocks, shadows) for false-positive reduction"
+
+# Download settings
+download:
+  api_base_url: "https://api.inaturalist.org/v1"
+  rate_limit_seconds: 1.1  # iNaturalist rate limit compliance
+  quality_grade: "research"  # Only research-grade observations
+  photos: true
+  per_page: 200  # Max per API call
+  max_retries: 3
+  retry_delay: 5  # seconds
+  timeout: 30  # seconds per request
+  user_agent: "WildlifeCV-Research/2.0 (academic-project)"
+
+# Video collection settings
+video:
+  target_duration_sec: [10, 15]  # Min and max duration
+  max_videos_per_species: 3
+  output_format: "mp4"
+
+# Preprocessing settings
+preprocessing:
+  detection_size: [832, 832]      # YOLOv8L input size (optimized)
+  classification_size: [300, 300]  # EfficientNet-B4 input size
+  apply_clahe: true
+  apply_denoise: true
+  apply_sharpen: true
+  normalize_imagenet: true         # ImageNet mean/std normalization
+
+# Frame extraction settings
+frame_extraction:
+  interval: 10        # Extract every Nth frame
+  max_frames_per_video: 30
+  min_frame_quality: 0.3  # Skip blurry frames (Laplacian variance threshold)
+
+# Dataset split ratios
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  seed: 42  # For reproducibility
+  stratified: true  # Maintain species distribution
+
+# Annotation settings
+annotation:
+  format: "yolo"  # YOLO format: class_id x_center y_center width height
+  auto_label: true  # Use pre-trained YOLOv8 for pseudo-labeling
+  confidence_threshold: 0.4  # Minimum confidence for auto-labels
+
+# Output directories
+paths:
+  raw_images: "data/raw/wildlife"
+  raw_videos: "data/raw/wildlife_videos"
+  processed: "data/processed/wildlife"
+  dataset_root: "data/datasets"
+  manifests: "data/manifests"
+  demo_dataset: "Wildlife_Demo_Dataset"
